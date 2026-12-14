@@ -1,0 +1,8 @@
+*.click
+*.click.asc
+*.qmlc
+*.jsc
+*.user
+.DS_Store
+build/
+__pycache__/
