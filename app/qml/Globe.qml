@@ -1,4 +1,5 @@
 import QtQuick 2.12
+import "Planets.js" as Planets
 
 Item {
     id: globe
@@ -15,31 +16,32 @@ Item {
     property real freeLength: Math.max(0, turns - wound) * 2 * Math.PI * radius
     width: 2 * radius
     height: width
-    readonly property url picture: Qt.resolvedUrl("../assets/BlueMarble.jpg")
-    // Only the small disc is repainted when the contact point moves.
+    property int planet: 2
+    Loader {
+        anchors.centerIn: parent
+        width: 5.2 * globe.radius
+        height: 2.5 * globe.radius
+        active: globe.planet === 5
+        sourceComponent: Component { Rings {} }
+    }
+    // Cache the photograph separately from the animated, transparent arc.
+    Planet {
+        id: photo
+        anchors.fill: parent
+        index: globe.planet
+    }
     Canvas {
         id: disc
         anchors.fill: parent
-        anchors.margins: -globe.stroke
+        anchors.margins: -2.2 * globe.stroke
         antialiasing: true
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
-        Component.onCompleted: loadImage(globe.picture)
-        onImageLoaded: requestPaint()
         function draw(ctx, cx, cy, r, pen, magnified) {
             var a = globe.angle
             ctx.save()
-            ctx.beginPath()
-            ctx.arc(cx, cy, r, 0, Math.PI * 2)
-            ctx.save()
-            ctx.clip()
-            if (isImageLoaded(globe.picture)) {
-                ctx.drawImage(globe.picture, 14, 15, 510, 510, cx-r, cy-r, 2*r, 2*r)
-            } else {
-                ctx.fillStyle = "#29446f"
-                ctx.fill()
-            }
-            ctx.restore()
+            if (magnified && lens.isImageLoaded(photo.picture))
+                Planets.paint(ctx, photo.picture, globe.planet, cx, cy, r)
             ctx.lineCap = "round"
             ctx.lineWidth = pen
             if (a > 0) {
@@ -124,7 +126,14 @@ Item {
         }
         Canvas {
             id: lens
-            Component.onCompleted: loadImage(globe.picture)
+            property url previous
+            onVisibleChanged: {
+                if (visible && previous != photo.picture) {
+                    if (previous) unloadImage(previous)
+                    previous = photo.picture
+                    loadImage(previous)
+                }
+            }
             onImageLoaded: requestPaint()
             width: 74 * globe.unit
             height: width
@@ -150,7 +159,7 @@ Item {
         }
         Text {
             x: -50 * globe.unit - width/2
-            y: 42 * globe.unit
+            y: 45 * globe.unit
             color: "#cc2a40"
             font.bold: true
             font.pixelSize: 13 * globe.unit

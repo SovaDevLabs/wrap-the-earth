@@ -83,10 +83,10 @@ Rectangle {
                         height: 53*s
                         label: String(index+1)
                         unit: s
-                        enabled: index <= prefs.highest
+                        enabled: index <= game.highest
                         fill: game.level === index ? "#2866b5" :
-                              prefs.highest > index || (index === 4 && prefs.complete) ? game.green : "#dde4ed"
-                        ink: game.level === index || prefs.highest > index || (index === 4 && prefs.complete) ? "white" : game.ink
+                              game.highest > index || (index === 4 && game.cleared(game.planet) === 5) ? game.green : "#dde4ed"
+                        ink: game.level === index || game.highest > index || (index === 4 && game.cleared(game.planet) === 5) ? "white" : game.ink
                         onTapped: game.selectLevel(index)
                     }
                 }
@@ -111,7 +111,7 @@ Rectangle {
             font.pixelSize: 11*s
             color: "#52627c"
             horizontalAlignment: Text.AlignHCenter
-            text: "Wrap the Earth · SovaDev\n" + game.tr("Earth image","Снимок Земли") + " · NASA Earth Observatory"
+            text: "Wrap the Earth · SovaDev\n" + game.tr("Images","Снимки") + " · NASA / JPL / USGS"
         }
         Row {
             visible: overlay.shop

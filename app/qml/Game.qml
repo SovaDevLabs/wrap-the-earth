@@ -2,6 +2,7 @@ import QtQuick 2.12
 import Qt.labs.settings 1.0
 import QtMultimedia 5.12
 import "Rules.js" as Rules
+import "Planets.js" as Planets
 
 Item {
     id: game
@@ -9,8 +10,11 @@ Item {
     focus: true
     readonly property real u: Math.min(width/360, height/605)
     readonly property real boardWidth: Math.min(width, 420*u)
-    readonly property real r: Rules.radius(360*u,height,level)
+    readonly property real r: Rules.radius(360*u,height,level) * Planets.list[planet][7]
+    property int planet: 2
     property int level: 0
+    readonly property int highest: Math.min(4,cleared(planet))
+    readonly property int slot: planet * 5 + level
     property string phase: "ready"
     property string panel: ""
     property real turns: 0
@@ -25,20 +29,21 @@ Item {
     readonly property color ink: "#202d46"
     readonly property color red: "#e13e54"
     readonly property color green: "#13825e"
-    readonly property real best: Number(prefs.records.split(",")[level] || 0)
+    readonly property real best: Number(prefs.records.split(",")[slot] || 0)
     Settings {
         id: prefs
         category: "game"
         property string language: Qt.locale().name.indexOf("ru") === 0 ? "ru" : "en"
         property bool audio: true
         property int coins: 0
-        property int highest: 0
+        property int planetIndex: 2
+        property string progress: "00000000"
         property int current: 0
         property int owned: 1
         property int skin: 0
         property string records: "0,0,0,0,0"
         property string gift: ""
-        property bool complete: false
+
     }
     SoundEffect { id: startSfx; source: "../assets/start.wav" }
     SoundEffect { id: wrapSfx; source: "../assets/wrap.wav" }
@@ -59,8 +64,17 @@ Item {
         turns = 0
         wound = 0
     }
+    function cleared(p) {
+        return parseInt(prefs.progress.charAt(p), 10) || 0
+    }
+    function visit(p) {
+        if (p < 0 || p >= 8) return
+        planet = p
+        prefs.planetIndex = p
+        selectLevel(Math.min(cleared(p), 4))
+    }
     function selectLevel(index) {
-        if (index < 0 || index > prefs.highest || index > 4) return
+        if (index < 0 || index > highest || index > 4) return
         reset()
         level = index
         prefs.current = index
@@ -70,13 +84,14 @@ Item {
         score = Rules.result(turns, level)
         if (score.accuracy > best) {
             var a = prefs.records.split(",")
-            a[level] = score.accuracy.toFixed(2)
+            a[slot] = score.accuracy.toFixed(2)
             prefs.records = a.join(",")
         }
         if (score.won) {
             prefs.coins += score.reward
-            prefs.highest = Math.max(prefs.highest, Math.min(4,level+1))
-            if (level === 4) prefs.complete = true
+            var progress = prefs.progress.split("")
+            progress[planet] = Math.max(cleared(planet), level+1)
+            prefs.progress = progress.join("")
             prefs.current = level === 4 ? 0 : level + 1
         }
         phase = "result"
@@ -109,7 +124,10 @@ Item {
         play(buySfx)
         panel = ""
     }
-    Component.onCompleted: level = Math.max(0, Math.min(prefs.current, 4))
+    Component.onCompleted: {
+        planet = Math.max(0, Math.min(prefs.planetIndex, 7))
+        level = Math.max(0, Math.min(prefs.current, highest))
+    }
     onWidthChanged: if (phase === "pulling") reset()
     onHeightChanged: if (phase === "pulling") reset()
     Keys.onPressed: {
@@ -172,6 +190,7 @@ Item {
         id: globe
         unit: game.u
         radius: game.r
+        planet: game.planet
         x: game.width/2 - radius
         y: game.height * 0.70 - radius
         thread: Rules.colors[prefs.skin]
@@ -226,7 +245,7 @@ Item {
             height: 49*u
             width: 303*u
             unit: u
-            label: tr("WRAP THE EARTH", "ВОКРУГ ЗЕМЛИ")
+            label: Planets.title(game.planet, game.ru)
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -237,6 +256,15 @@ Item {
             text: tr("Target 100%","Цель 100%") + " ± " + Rules.limits[level] + "%" +
                   (best > 0 ? tr("     Best ", "     Рекорд ") + percentage(best) : "")
         }
+    }
+    Badge {
+        visible: phase === "ready"
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 130*u
+        unit: u
+        width: 144*u
+        label: tr("Planets", "Планеты")
+        onTapped: openPanel("atlas")
     }
     Item {
         id: dock
@@ -304,7 +332,7 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             font.pixelSize: 14*u
-            text: tr("LET GO to wrap it all the way around", "Отпустите, чтобы обернуть Землю")
+            text: tr("LET GO to wrap it all the way around", "Отпустите, чтобы обернуть планету")
             color: ink
         }
     }
@@ -357,12 +385,15 @@ Item {
         width: 224*u
         height: 56*u
         fill: green
-        label: level === 4 ? tr("Play again","Играть снова") : tr("Next level","Следующий уровень")
-        onTapped: selectLevel((level+1)%5)
+        label: level === 4 ? tr("Choose a planet","Выбрать планету") : tr("Next level","Следующий уровень")
+        onTapped: level === 4 ? openPanel("atlas") : selectLevel(level+1)
     }
     Loader {
         anchors.fill: parent
         active: panel !== ""
-        sourceComponent: Component { Panels { } }
+        sourceComponent: panel === "atlas" ? atlasComponent : panelsComponent
+    }
+    Component { id: atlasComponent; Atlas {} }
+    Component { id: panelsComponent; Panels {}
     }
 }

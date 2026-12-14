@@ -12,3 +12,71 @@ reuse, except where copyright is indicated. The source page lists no such
 restriction. NASA does not endorse this game.
 https://science.nasa.gov/earth/faq/
 https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+Mercury.jpg — Global View of Mercury (NASA SVS 14110, 2022)
+NASA Scientific Visualization Studio, MESSENGER. Animation by Dan Gallagher,
+technical support by Aaron E. Lepsch. Data from NASA, Johns Hopkins University
+Applied Physics Laboratory, Arizona State University and the Carnegie
+Institution of Washington.
+https://science.nasa.gov/svs/global-view-of-mercury-animation-2/
+https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014100/a014110/MercuryGlobePreview_print.jpg
+SHA-256 73218ef4b0a36f7a8d2de2480e5fc80b7c692e2768424f5ae4f9a5d51877fcf4
+
+Venus.jpg — Computer-simulated Global View of Venus (NASA SVS 30357, 2013)
+NASA Scientific Visualization Studio / NASA/JPL, Magellan (PIA00104).
+Radar mosaic in simulated color. Technical support by Marit Jentoft-Nilsen.
+https://science.nasa.gov/svs/computer-simulated-global-view-of-venus/
+https://assets.science.nasa.gov/content/dam/science/cds/svs/a030000/a030300/a030357/venus-magellan-simulated_print.jpg
+SHA-256 2b6a6622620fd83bb9d2ef3585c10933dd36167b2aeeda2540754c6f4334d166
+
+Mars.jpg — Global Color Views of Mars (PIA00407, 1998)
+NASA/JPL/USGS, Viking Orbiter 1. NASA Photojournal 1024-pixel preview.
+https://science.nasa.gov/photojournal/global-color-views-of-mars/
+https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia00/pia00407/PIA00407.jpg?w=1024&h=1024&fit=clip
+SHA-256 9784e76f59f666c5f30d74886b063274418953adce6de492d48b3b81b3329cbc
+
+NASA SVS states that its visualizations are public domain unless marked
+otherwise. The Mercury and Venus pages list no exceptions for these images.
+JPL permits reuse of its images with attribution, subject to the exceptions
+in its policy. The Mars source lists no additional restrictions.
+No endorsement by NASA, JPL, Caltech or other contributors is implied.
+https://science.nasa.gov/svs/svs-faq/
+https://www.jpl.nasa.gov/jpl-image-use-policy/
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+Voyager 2 planetary imagery
+
+Jupiter.jpg — Jupiter (PIA00343)
+Credit: NASA/JPL/USGS
+https://www.jpl.nasa.gov/images/pia00343-jupiter/
+https://d2pn8kiwq2w21t.cloudfront.net/original_images/jpegPIA00343.jpg
+
+Saturn.jpg — Saturn and 4 Icy Moons in Natural Color (PIA00400)
+Credit: NASA/JPL/USGS
+https://www.jpl.nasa.gov/images/pia00400-saturn-and-4-icy-moons-in-natural-color/
+https://d2pn8kiwq2w21t.cloudfront.net/original_images/jpegPIA00400.jpg
+
+The JPEG files are the original downloads from JPL. The game displays
+a circular region of each photograph. These images are distributed
+under the JPL Image Use Policy, separately from the software license.
+https://www.jpl.nasa.gov/jpl-image-use-policy/
+
+JPL permits reuse of these images with the credits above. No endorsement
+by NASA, JPL, Caltech or the USGS is claimed or implied.
+
+Voyager 2 imagery
+Courtesy NASA/JPL-Caltech. Both NASA Science captions credit NASA/JPL.
+
+Uranus.jpg — Uranus as seen by NASA’s Voyager 2, PIA18182 (1986)
+https://science.nasa.gov/resource/uranus-as-seen-by-nasas-voyager-2/
+https://assets.science.nasa.gov/dynamicimage/assets/science/psd/solar/2023/09/p/i/a/1/PIA18182.jpg?w=1024&h=1024&fit=clip
+
+Neptune.jpg — Neptune Full Disk View, PIA01492 (1989)
+https://science.nasa.gov/resource/neptune-full-disk-view/
+https://assets.science.nasa.gov/dynamicimage/assets/science/psd/solar/2023/09/p/i/a/0/PIA01492.jpg?w=1024&h=1022&fit=clip
+
+The files are the NASA Science web versions as served. The game displays
+a circular crop of each. The JPL image use policy permits reuse with
+credit subject to its terms. NASA, JPL and Caltech do not endorse this game.
+https://www.jpl.nasa.gov/jpl-image-use-policy/
+https://www.nasa.gov/nasa-brand-center/images-and-media/
