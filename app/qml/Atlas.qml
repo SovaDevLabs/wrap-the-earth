@@ -13,7 +13,7 @@ Rectangle {
         radius: 25*s
         color: "#fffbf3"
         MouseArea { anchors.fill: parent }
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 23*s
             text: game.tr("Solar System", "Солнечная система")
@@ -48,7 +48,7 @@ Rectangle {
                         x: 56*s
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 4*s
-                        Text {
+                        Label {
                             font.pixelSize: 15*s
                             color: game.ink
                             font.bold: true

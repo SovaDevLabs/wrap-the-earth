@@ -16,7 +16,7 @@ Rectangle {
         color: "#fffbf3"
         anchors.centerIn: parent
         MouseArea { anchors.fill: parent }
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 25*s
             font.bold: true
@@ -66,7 +66,7 @@ Rectangle {
                 label: prefs.audio ? game.tr("Sound on","Звук включён") : game.tr("Sound off","Звук выключен")
                 onTapped: game.toggleSound()
             }
-            Text {
+            Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: game.arcade ? game.tr("Streak","Серия") : game.tr("Choose a level","Выберите уровень")
                 font.bold: true
@@ -100,7 +100,7 @@ Rectangle {
                 label: game.tr("Back to levels", "К уровням")
                 onTapped: game.campaign()
             }
-            Text {
+            Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 260*s
                 horizontalAlignment: Text.AlignHCenter
@@ -114,7 +114,7 @@ Rectangle {
                               "Проведите пальцем вверх и отпустите. Цель — один оборот. За победу вы получите 10 монет, а за ошибку до 0,5% — 20.")
             }
         }
-        Text {
+        Label {
             visible: overlay.menu
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
@@ -130,7 +130,7 @@ Rectangle {
             y: 66*s
             spacing: 5*s
             Coin { width: 21*s }
-            Text { font.pixelSize: 17*s; color: game.ink; text: prefs.coins; font.bold: true }
+            Label { font.pixelSize: 17*s; color: game.ink; text: prefs.coins; font.bold: true }
         }
         Grid {
             visible: overlay.shop
@@ -159,7 +159,7 @@ Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: 12*s
                     }
-                    Text {
+                    Label {
                         anchors.horizontalCenter: parent.horizontalCenter
                         font.bold: true
                         font.pixelSize: 12*s
@@ -177,7 +177,7 @@ Rectangle {
                 }
             }
         }
-        Text {
+        Label {
             visible: overlay.shop
             anchors.horizontalCenter: parent.horizontalCenter
             y: 308*s
@@ -198,7 +198,7 @@ Rectangle {
                 sourceSize.width: 300
                 sourceSize.height: 300
             }
-            Text {
+            Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: game.giftAvailable ? game.tr("15 coins for you","Вам 15 монет") :
                                            game.tr("Come back tomorrow!","Возвращайтесь завтра!")

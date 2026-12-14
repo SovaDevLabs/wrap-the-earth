@@ -300,7 +300,7 @@ Item {
             onTapped: openPanel("shop")
             Coin { width: 24*u; x: 5*u; anchors.verticalCenter: parent.verticalCenter }
         }
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 10*u
             text: arcade ? tr("ROUND ", "РАУНД ") + board.round : tr("LEVEL ", "УРОВЕНЬ ") + (level+1) + "/5"
@@ -329,7 +329,7 @@ Item {
             unit: u
             label: Planets.title(game.planet, game.ru)
         }
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 99*u
             font.pixelSize: 12*u
@@ -369,13 +369,13 @@ Item {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 10*u
-            Text {
+            Label {
                 color: ink
                 text: tr("Rank ", "Ранг ") + rank.level
                 font.bold: true
                 font.pixelSize: 13*u
             }
-            Text {
+            Label {
                 text: rank.current + " / " + rank.needed + " XP"
                 color: "#566786"
                 font.pixelSize: 13*u
@@ -394,7 +394,7 @@ Item {
                 color: "#4085e6"
             }
         }
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 33*u
             color: "#265d9f"
@@ -409,14 +409,14 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 128*u
         spacing: 4*u
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             color: red
             font.pixelSize: 18*u
             font.bold: true
             text: gameOver ? tr("GAME OVER", "СЕРИЯ ОКОНЧЕНА") : Array(run.lives+1).join("♥ ")
         }
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             color: ink
             font.bold: true
@@ -461,7 +461,7 @@ Item {
                     sourceSize.width: 144
                     sourceSize.height: 144
                 }
-                Text {
+                Label {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 41*u
                     text: index ? tr("Gift", "Подарок") : tr("Strings","Нити")
@@ -493,14 +493,14 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: game.height - 71*u
         spacing: 4*u
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             font.pixelSize: 17*u
             font.bold: true
             text: tr("DRAG UP to pull the string", "Потяните нить ВВЕРХ")
             color: ink
         }
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             font.pixelSize: 14*u
             text: tr("LET GO to wrap it all the way around", "Отпустите, чтобы обернуть планету")
@@ -515,21 +515,21 @@ Item {
         spacing: 2*u
         scale: finished ? 1 : 0.15
         Behavior on scale { NumberAnimation { duration: 230; easing.type: Easing.OutBack } }
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             font.pixelSize: 21*u
             font.bold: true
             text: tr("COMPLETION", "ДЛИНА НИТИ")
             color: ink
         }
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             font.pixelSize: 36*u
             font.bold: true
             text: percentage(score.percent)
             color: won ? green : red
         }
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             font.bold: true
             font.pixelSize: 19*u
@@ -548,7 +548,7 @@ Item {
         y: feedback.y + feedback.height + 5*u
         spacing: 5*u
         Coin { width: 21*u }
-        Text { text: "+" + earned + "   +" + experience + " XP" +
+        Label { text: "+" + earned + "   +" + experience + " XP" +
                      (promoted ? tr("    Rank ","    Ранг ") + rank.level + "!" : "")
                font.bold: true; color: ink; font.pixelSize: 15*u }
     }

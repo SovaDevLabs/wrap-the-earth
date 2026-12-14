@@ -6,7 +6,6 @@ Canvas {
     property int index: 2
     readonly property url picture: Qt.resolvedUrl("../assets/" + Planets.list[index][3] + ".jpg")
     property url lastImage
-    property bool rings: index === 5
     antialiasing: true
     function load() {
         if (lastImage == picture) return

@@ -157,7 +157,7 @@ Item {
                 ctx.restore()
             }
         }
-        Text {
+        Label {
             x: -50 * globe.unit - width/2
             y: 45 * globe.unit
             color: "#cc2a40"

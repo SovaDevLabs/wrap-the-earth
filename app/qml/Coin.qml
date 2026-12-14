@@ -10,7 +10,7 @@ Rectangle {
         GradientStop { position: 0; color: "#fff395" }
         GradientStop { position: 1; color: "#ffc738" }
     }
-    Text {
+    Label {
         anchors.centerIn: parent
         color: "#b46b0f"
         font.bold: true

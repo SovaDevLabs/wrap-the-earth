@@ -19,7 +19,7 @@ Item {
         width: parent.width
         height: parent.height - 6 * b.unit
         radius: height/2
-        Text {
+        Label {
             anchors.centerIn: parent
             width: parent.width - b.unit * 12
             horizontalAlignment: Text.AlignHCenter

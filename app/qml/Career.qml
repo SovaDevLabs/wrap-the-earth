@@ -14,7 +14,7 @@ Rectangle {
         radius: 25*s
         color: "#fffbf3"
         MouseArea { anchors.fill: parent }
-        Text {
+        Label {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 22*s
             text: box.intro ? game.tr("Streak","Серия") : game.tr("Upgrades","Улучшения")
@@ -38,7 +38,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 66*s
             spacing: 13*s
-            Text {
+            Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 font.pixelSize: 16*s
                 color: "#2866b5"
@@ -54,7 +54,7 @@ Rectangle {
                         height: width
                         radius: width/2
                         color: ["#ffe4e6","#e3ecff","#e1f3eb"][index]
-                        Text {
+                        Label {
                             anchors.centerIn: parent
                             font.pixelSize: 17*s
                             font.bold: true
@@ -62,7 +62,7 @@ Rectangle {
                             text: ["♥", "×5", "+1"][index]
                         }
                     }
-                    Text {
+                    Label {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 223*s
                         wrapMode: Text.WordWrap
@@ -106,7 +106,7 @@ Rectangle {
             spacing: 6*s
             y: 65*s
             Coin { width: 20*s }
-            Text {
+            Label {
                 text: prefs.coins + game.tr("      Rank ", "      Ранг ") + game.rank.level + "   ·   " +
                       game.rank.current + "/" + game.rank.needed + " XP"
                 color: game.ink
@@ -135,14 +135,14 @@ Rectangle {
                         x: 12*s
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 4*s
-                        Text {
+                        Label {
                             text: [game.tr("Extra life","Запас жизни"),game.tr("Combo shield","Щит комбо"),
                                    game.tr("Coin bonus","Бонус монет")][index] + "  " + card.tier + "/3"
                             font.pixelSize: 15*s
                             font.bold: true
                             color: game.ink
                         }
-                        Text {
+                        Label {
                             width: 174*s
                             font.pixelSize: 12*s
                             color: "#4b5c77"
@@ -167,7 +167,7 @@ Rectangle {
                 }
             }
         }
-        Text {
+        Label {
             visible: !box.intro
             anchors.horizontalCenter: parent.horizontalCenter
             y: 397*s
