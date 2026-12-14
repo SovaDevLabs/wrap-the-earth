@@ -4,6 +4,7 @@ Item {
     id: title
     property string label
     property real unit
+    readonly property string family: Qt.platform.os === "osx" ? "Arial" : "Ubuntu"
     // Draw the two outlines once, below the blue face of the lettering.
     Canvas {
         id: canvas
@@ -15,7 +16,7 @@ Item {
             c.clearRect(0,0,width,height)
             var u = title.unit
             c.save()
-            c.font = "bold " + Math.round(32*u) + "px " + (Qt.fontFamilies().indexOf("Ubuntu") >= 0 ? "Ubuntu" : "Arial")
+            c.font = "bold " + Math.round(32*u) + "px " + title.family
             c.lineJoin = "round"
             c.lineCap = "round"
             c.textAlign = "center"

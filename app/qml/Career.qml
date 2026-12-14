@@ -37,7 +37,7 @@ Rectangle {
             visible: box.intro
             anchors.horizontalCenter: parent.horizontalCenter
             y: 66*s
-            spacing: 13*s
+            spacing: 11*s
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 font.pixelSize: 16*s
@@ -69,8 +69,8 @@ Rectangle {
                         font.pixelSize: 14*s
                         color: game.ink
                         text: [
-                            game.tr("Miss and you lose a life. Each new planet gets harder.",
-                                    "Промах стоит жизни. С каждым кругом цель всё точнее."),
+                            game.tr("A miss costs a life. The target tightens every three rounds.",
+                                    "Промах стоит жизни. Допуск сужается каждые три раунда."),
                             game.tr("Three hits in a row raise your multiplier, up to ×5.",
                                     "Каждые три попадания повышают множитель до ×5."),
                             game.tr("Five hits without a miss restore a life.",

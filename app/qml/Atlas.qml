@@ -50,6 +50,9 @@ Rectangle {
                         spacing: 4*s
                         Label {
                             font.pixelSize: 15*s
+                            width: 80*s
+                            fontSizeMode: Text.HorizontalFit
+                            minimumPixelSize: 12*s
                             color: game.ink
                             font.bold: true
                             text: Planets.list[index][game.ru ? 1 : 0]

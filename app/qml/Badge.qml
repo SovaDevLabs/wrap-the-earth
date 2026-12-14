@@ -11,7 +11,7 @@ Item {
     width: 78 * unit
     height: 44 * unit
     scale: touch.pressed ? 0.94 : 1
-    opacity: enabled ? 1 : 0.45
+    opacity: enabled ? 1 : 0.68
     Behavior on scale { NumberAnimation { duration: 80 } }
     Rectangle {
         anchors.centerIn: parent

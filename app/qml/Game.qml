@@ -54,7 +54,7 @@ Item {
         property int current: 0
         property int owned: 1
         property int skin: 0
-        property string records: "0,0,0,0,0"
+        property string records: ""
         property string gift: ""
         property int xp: 0
         property int lives: 0
@@ -62,7 +62,6 @@ Item {
         property int bonus: 0
         property int personalBest: 0
         property string savedRun: ""
-
     }
     SoundEffect { id: startSfx; source: "../assets/start.wav" }
     SoundEffect { id: wrapSfx; source: "../assets/wrap.wav" }
@@ -209,6 +208,13 @@ Item {
         planet = Math.max(0, Math.min(prefs.planetIndex, 7))
         level = Math.max(0, Math.min(prefs.current, highest))
     }
+    readonly property bool foreground: Qt.application.state === Qt.ApplicationActive
+    onForegroundChanged: {
+        if (!foreground) {
+            if (phase === "pulling") reset()
+            prefs.sync()
+        }
+    }
     onWidthChanged: if (phase === "pulling") reset()
     onHeightChanged: if (phase === "pulling") reset()
     Keys.onPressed: {
@@ -294,7 +300,19 @@ Item {
             unit: u
             width: 82*u
             height: 39*u
-            label: "    " + prefs.coins
+            label: ""
+            Accessible.name: tr("Coins ", "Монеты ") + prefs.coins
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 32*u
+                width: parent.width - 39*u
+                text: prefs.coins
+                font.bold: true
+                font.pixelSize: 16*u
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 8*u
+                color: "white"
+            }
             fill: "#666872"
             enabled: !busy
             onTapped: openPanel("shop")
@@ -335,6 +353,10 @@ Item {
             font.pixelSize: 12*u
             font.bold: true
             color: "#58657a"
+            width: parent.width - 12*u
+            horizontalAlignment: Text.AlignHCenter
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 9*u
             text: tr("Target 100%","Цель 100%") + " ± " + tolerance + "%" +
                   (arcade ? tr("     Score ", "     Счёт ") + run.points : best > 0 ? tr("     Best ", "     Рекорд ") + percentage(best) : "")
         }
@@ -465,7 +487,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 41*u
                     text: index ? tr("Gift", "Подарок") : tr("Strings","Нити")
-                    font.pixelSize: 10*u
+                    font.pixelSize: index && game.ru ? 9*u : 10*u
                     font.bold: true
                     color: "white"
                 }
