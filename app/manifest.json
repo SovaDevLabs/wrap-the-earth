@@ -1,0 +1,15 @@
+{
+    "name": "wraptheearth.sovadev",
+    "title": "Wrap the Earth",
+    "description": "A touch puzzle about estimating the circumference of planet Earth.",
+    "architecture": "all",
+    "framework": "ubuntu-sdk-20.04",
+    "version": "0.1.0",
+    "maintainer": "SovaDevLabs <76030464+SovaDevLabs@users.noreply.github.com>",
+    "hooks": {
+        "wraptheearth": {
+            "apparmor": "wraptheearth.apparmor",
+            "desktop": "wraptheearth.desktop"
+        }
+    }
+}

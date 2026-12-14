@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <title>Wrap the Earth</title>
+  <defs>
+    <radialGradient id="ocean" cx="0.30" cy="0.21" r="0.80">
+      <stop offset="0" stop-color="#6ceafa"/>
+      <stop offset="0.44" stop-color="#23abf4"/>
+      <stop offset="0.76" stop-color="#1871df"/>
+      <stop offset="1" stop-color="#1547b4"/>
+    </radialGradient>
+    <linearGradient id="land" gradientUnits="userSpaceOnUse" x1="120" y1="80" x2="312" y2="389">
+      <stop offset="0" stop-color="#b3f888"/>
+      <stop offset="0.4" stop-color="#5aee9b"/>
+      <stop offset="0.76" stop-color="#25dc9d"/>
+      <stop offset="1" stop-color="#0dab9c"/>
+    </linearGradient>
+    <radialGradient id="bead" cx="0.34" cy="0.25" r="0.74">
+      <stop offset="0" stop-color="#fff68a"/>
+      <stop offset="0.57" stop-color="#ffd136"/>
+      <stop offset="1" stop-color="#ff941b"/>
+    </radialGradient>
+    <path id="america" d="
+      M106 162 Q133 112 185 92 Q213 82 245 81
+      Q249 93 237 96 L214 103 Q204 106 209 115
+      L222 130 Q228 136 235 127 L248 112 Q251 108 258 115
+      L267 128 Q269 133 278 130 Q290 124 297 136
+      L303 148 Q304 155 296 156 L270 160 Q266 161 268 166
+      L273 170 Q277 174 267 178 L257 184 Q247 189 244 197
+      L243 205 Q244 215 239 216 Q235 216 232 208
+      Q229 199 219 200 L207 201 Q194 204 199 216
+      Q204 231 216 224 Q229 216 227 226 L223 234
+      Q227 242 237 242 Q243 243 246 247 L252 249
+      Q265 233 281 243 L306 250 Q320 254 326 265
+      Q329 273 343 273 Q363 274 358 290
+      L349 307 Q347 312 346 320 Q345 328 336 332
+      L323 337 Q316 340 311 350 L296 370
+      Q284 387 289 395 Q293 403 285 399
+      Q264 386 264 363 L263 324 Q264 314 255 308
+      L240 297 Q225 285 235 270 L245 256 L235 252
+      Q220 253 213 244 Q208 237 198 237
+      Q183 234 179 226 L163 203 Q153 186 151 172
+      Q149 156 136 155 L117 168 Q106 174 106 162 Z
+      M277 85 Q300 85 329 100 L313 117 Q304 124 297 115 L277 97 Q271 91 277 85 Z
+      M244 223 Q256 220 270 226 Q274 230 269 232 L246 229 Q239 227 244 223 Z
+      M278 229 Q290 228 291 234 Q289 238 277 236 Q273 231 278 229 Z"/>
+    <path id="cloud" d="M0 22 H9 C10 14 16 11 23 12 C30 -4 55 -4 62 12 C72 8 81 13 83 21 H94 Q98 21 98 25 Q98 29 94 29 H0 Q-4 29 -4 25 Q-4 22 0 22 Z"/>
+    <path id="spark" d="M0 -23 C4 -6 6 -4 21 0 C6 4 4 6 0 23 C-4 6 -6 4 -21 0 C-6 -4 -4 -6 0 -23Z"/>
+  </defs>
+  <rect width="512" height="512" fill="#fffaf0"/>
+  <ellipse cx="249" cy="447" rx="119" ry="12" fill="#eae1d2"/>
+  <g fill="#ffc334">
+    <use xlink:href="#spark" transform="translate(78 121)"/>
+    <use xlink:href="#spark" transform="translate(423 376) scale(.93)"/>
+    <use xlink:href="#spark" transform="translate(379 75) scale(.54)"/>
+  </g>
+  <path d="M16 256 A240 79 0 0 1 496 256" transform="rotate(-31 256 256)" fill="none" stroke="#132d56" stroke-width="16"/>
+  <circle cx="250" cy="252" r="177" fill="url(#ocean)"/>
+  <path d="M140 387 A176 176 0 0 0 392 149 Q441 243 344 341 Q271 413 140 387" fill="#132d90" opacity=".22"/>
+  <use xlink:href="#america" fill="#0068a8" opacity=".45" transform="translate(0 6)"/>
+  <use xlink:href="#america" fill="url(#land)"/>
+  <path d="M101 199 A156 156 0 0 1 230 96" stroke="#fff" stroke-opacity=".46" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <g fill="#fff">
+    <use xlink:href="#cloud" transform="translate(93 228) scale(.94)"/>
+    <use xlink:href="#cloud" transform="translate(306 177)"/>
+    <use xlink:href="#cloud" transform="translate(148 114) scale(.77)"/>
+    <path d="M131 267h34 M319 219h40 M134 147h22" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <circle cx="250" cy="252" r="177" fill="none" stroke="#132d56" stroke-width="10"/>
+  <g transform="rotate(-31 256 256)" fill="none">
+    <path d="M16 256 A240 79 0 0 0 496 256" stroke="#fffaf0" stroke-width="27"/>
+    <path d="M16 256 A240 79 0 0 0 496 256" stroke="#132d56" stroke-width="16" stroke-linecap="round"/>
+  </g>
+  <circle cx="451" cy="121" r="29" fill="url(#bead)" stroke="#132d56" stroke-width="10"/>
+  <circle cx="442" cy="112" r="7" fill="#fff"/>
+</svg>
