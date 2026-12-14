@@ -68,13 +68,14 @@ Rectangle {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: game.tr("Choose a level","Выберите уровень")
+                text: game.arcade ? game.tr("Streak","Серия") : game.tr("Choose a level","Выберите уровень")
                 font.bold: true
                 color: game.ink
                 font.pixelSize: 16*s
             }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
+                visible: !game.arcade
                 spacing: 6*s
                 Repeater {
                     model: 5
@@ -91,6 +92,14 @@ Rectangle {
                     }
                 }
             }
+            Badge {
+                visible: game.arcade
+                anchors.horizontalCenter: parent.horizontalCenter
+                unit: s
+                width: 258*s
+                label: game.tr("Back to levels", "К уровням")
+                onTapped: game.campaign()
+            }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 260*s
@@ -99,7 +108,9 @@ Rectangle {
                 color: game.ink
                 font.pixelSize: 14*s
                 lineHeight: 1.15
-                text: game.tr("Drag up anywhere and release. Aim for one full turn. Earn 10 coins for a win or 20 within half a percent of the target.",
+                text: game.arcade ? game.tr("Every 3 hits raise your multiplier. Five in a row restore one life. Miss and you lose a life.",
+                      "Каждые 3 попадания повышают множитель. Пять подряд вернут жизнь. Промах стоит одной жизни.") :
+                      game.tr("Drag up anywhere and release. Aim for one full turn. Earn 10 coins for a win or 20 within half a percent of the target.",
                               "Проведите пальцем вверх и отпустите. Цель — один оборот. За победу вы получите 10 монет, а за ошибку до 0,5% — 20.")
             }
         }

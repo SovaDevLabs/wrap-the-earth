@@ -2,6 +2,7 @@ import QtQuick 2.12
 import Qt.labs.settings 1.0
 import QtMultimedia 5.12
 import "Rules.js" as Rules
+import "Arcade.js" as Arcade
 import "Planets.js" as Planets
 
 Item {
@@ -10,7 +11,19 @@ Item {
     focus: true
     readonly property real u: Math.min(width/360, height/605)
     readonly property real boardWidth: Math.min(width, 420*u)
-    readonly property real r: Rules.radius(360*u,height,level) * Planets.list[planet][7]
+    property bool arcade: false
+    property var run: Arcade.start([0,0,0])
+    property var board: run
+    readonly property int tolerance: arcade ? board.tolerance : Rules.limits[level]
+    readonly property bool gameOver: arcade && run.lives === 0
+    readonly property var upgrades: [prefs.lives, prefs.shields, prefs.bonus]
+    readonly property var rank: Arcade.rank(prefs.xp)
+    property bool promoted: false
+    property bool record: false
+    property int earned: 0
+    property int experience: 0
+    readonly property real r: arcade ? Rules.radius(360*u,height,0)*board.size :
+                                      Rules.radius(360*u,height,level)*Planets.list[planet][7]
     property int planet: 2
     property int level: 0
     readonly property int highest: Math.min(4,cleared(planet))
@@ -43,6 +56,12 @@ Item {
         property int skin: 0
         property string records: "0,0,0,0,0"
         property string gift: ""
+        property int xp: 0
+        property int lives: 0
+        property int shields: 0
+        property int bonus: 0
+        property int personalBest: 0
+        property string savedRun: ""
 
     }
     SoundEffect { id: startSfx; source: "../assets/start.wav" }
@@ -80,23 +99,85 @@ Item {
         prefs.current = index
         panel = ""
     }
+    function beginSeries() {
+        reset()
+        run = Arcade.start(upgrades)
+        if (prefs.savedRun) {
+            try {
+                var saved = JSON.parse(prefs.savedRun)
+                if (saved && saved.lives > 0 && saved.planet >= 0 && saved.planet < 8 &&
+                    saved.size >= 0.62 && saved.size <= 1.07) run = saved
+            } catch (e) { prefs.savedRun = "" }
+        }
+        board = run
+        arcade = true
+        planet = run.planet
+        record = false
+        panel = ""
+    }
+    function campaign() {
+        reset()
+        arcade = false
+        planet = prefs.planetIndex
+        level = prefs.current
+        panel = ""
+    }
+    function purchase(i) {
+        var tier = upgrades[i]
+        var cost = Arcade.price(i,tier)
+        if (tier >= 3 || rank.level < Arcade.requiredRank(i,tier) || cost > prefs.coins) return
+        prefs.coins -= cost
+        if (i === 0) prefs.lives++
+        else if (i === 1) prefs.shields++
+        else prefs.bonus++
+        play(buySfx)
+    }
     function settle() {
-        score = Rules.result(turns, level)
-        if (score.accuracy > best) {
-            var a = prefs.records.split(",")
-            a[slot] = score.accuracy.toFixed(2)
-            prefs.records = a.join(",")
+        var outcome = Rules.result(turns, level)
+        var oldRank = rank.level
+        if (arcade) {
+            run = Arcade.step(board, outcome.accuracy, upgrades)
+            outcome.won = run.added > 0
+            earned = run.coins
+            experience = run.xp
+            if (run.points > prefs.personalBest) {
+                record = true
+                prefs.personalBest = run.points
+            }
+            prefs.savedRun = run.lives > 0 ? JSON.stringify(run) : ""
+        } else {
+            if (outcome.accuracy > best) {
+                var a = prefs.records.split(",")
+                a[slot] = outcome.accuracy.toFixed(2)
+                prefs.records = a.join(",")
+            }
+            earned = 0
+            experience = 0
+            if (outcome.won) {
+                var first = cleared(planet) <= level
+                earned = outcome.reward + 2*prefs.bonus
+                experience = (first ? 30 : 10) + (outcome.reward === 20 ? 10 : 0)
+                var progress = prefs.progress.split("")
+                progress[planet] = Math.max(cleared(planet), level+1)
+                prefs.progress = progress.join("")
+                prefs.current = level === 4 ? 0 : level + 1
+            }
         }
-        if (score.won) {
-            prefs.coins += score.reward
-            var progress = prefs.progress.split("")
-            progress[planet] = Math.max(cleared(planet), level+1)
-            prefs.progress = progress.join("")
-            prefs.current = level === 4 ? 0 : level + 1
-        }
+        prefs.coins += earned
+        prefs.xp += experience
+        promoted = rank.level > oldRank
+        score = outcome
         phase = "result"
+        wrapSfx.stop()
         play(score.won ? winSfx : missSfx)
-        if (!score.won) retry.restart()
+        if (!gameOver && (arcade || !score.won)) retry.restart()
+    }
+    function advance() {
+        reset()
+        if (arcade) {
+            board = run
+            planet = run.planet
+        }
     }
     function openPanel(name) {
         if (busy) return
@@ -139,12 +220,12 @@ Item {
     }
     Timer {
         id: retry
-        interval: 1560
-        onTriggered: if (!panel) reset()
+        interval: arcade ? (promoted ? 1450 : 930) : 1560
+        onTriggered: if (!panel) advance()
     }
     onPanelChanged: {
         if (panel) retry.stop()
-        else if (finished && !score.won) retry.restart()
+        else if (finished && !gameOver && (arcade || !score.won)) retry.restart()
     }
     NumberAnimation {
         id: wrap
@@ -152,7 +233,8 @@ Item {
         property: "wound"
         from: 0
         to: game.turns
-        duration: Math.max(430, Math.round(1730 * game.turns))
+        duration: game.arcade ? Math.max(360, Math.round((910-Math.min(365,board.round*15))*game.turns)) :
+                                Math.max(430, Math.round(1730 * game.turns))
         easing.type: Easing.InOutSine
         onFinished: game.settle()
     }
@@ -160,7 +242,7 @@ Item {
     MouseArea {
         id: surface
         anchors.fill: parent
-        enabled: panel === "" && phase !== "wrapping" && !won
+        enabled: panel === "" && phase !== "wrapping" && !gameOver && (!finished || !arcade) && !won
         preventStealing: true
         property real startY
         onPressed: {
@@ -221,7 +303,7 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 10*u
-            text: tr("LEVEL ", "УРОВЕНЬ ") + (level+1) + "/5"
+            text: arcade ? tr("ROUND ", "РАУНД ") + board.round : tr("LEVEL ", "УРОВЕНЬ ") + (level+1) + "/5"
             color: ink
             font.pixelSize: 16*u
             font.bold: true
@@ -253,18 +335,107 @@ Item {
             font.pixelSize: 12*u
             font.bold: true
             color: "#58657a"
-            text: tr("Target 100%","Цель 100%") + " ± " + Rules.limits[level] + "%" +
-                  (best > 0 ? tr("     Best ", "     Рекорд ") + percentage(best) : "")
+            text: tr("Target 100%","Цель 100%") + " ± " + tolerance + "%" +
+                  (arcade ? tr("     Score ", "     Счёт ") + run.points : best > 0 ? tr("     Best ", "     Рекорд ") + percentage(best) : "")
         }
     }
-    Badge {
-        visible: phase === "ready"
+    Row {
+        visible: phase === "ready" && !arcade
         anchors.horizontalCenter: parent.horizontalCenter
         y: 130*u
-        unit: u
-        width: 144*u
-        label: tr("Planets", "Планеты")
-        onTapped: openPanel("atlas")
+        spacing: 7*u
+        Badge {
+            unit: u
+            width: 106*u
+            label: tr("Planets", "Планеты")
+            fill: "#e5ecf6"
+            ink: game.ink
+            onTapped: openPanel("atlas")
+        }
+        Badge {
+            unit: u
+            width: 106*u
+            label: tr("Streak", "Серия")
+            fill: "#2866b5"
+            onTapped: openPanel("series")
+        }
+    }
+    Item {
+        visible: phase === "ready" && !arcade
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 183*u
+        width: 201*u
+        height: 56*u
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 10*u
+            Text {
+                color: ink
+                text: tr("Rank ", "Ранг ") + rank.level
+                font.bold: true
+                font.pixelSize: 13*u
+            }
+            Text {
+                text: rank.current + " / " + rank.needed + " XP"
+                color: "#566786"
+                font.pixelSize: 13*u
+            }
+        }
+        Rectangle {
+            width: parent.width
+            height: 6*u
+            y: 21*u
+            radius: height/2
+            color: "#dce6f6"
+            Rectangle {
+                height: parent.height
+                width: parent.width * rank.current / rank.needed
+                radius: height/2
+                color: "#4085e6"
+            }
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 33*u
+            color: "#265d9f"
+            text: tr("Upgrades  ›","Улучшения  ›")
+            font.pixelSize: 14*u
+            font.bold: true
+        }
+        MouseArea { anchors.fill: parent; onClicked: openPanel("upgrades") }
+    }
+    Column {
+        visible: arcade && !busy
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 128*u
+        spacing: 4*u
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: red
+            font.pixelSize: 18*u
+            font.bold: true
+            text: gameOver ? tr("GAME OVER", "СЕРИЯ ОКОНЧЕНА") : Array(run.lives+1).join("♥ ")
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: ink
+            font.bold: true
+            font.pixelSize: 14*u
+            text: gameOver ? (record ? tr("New record!", "Новый рекорд!") :
+                  tr("Best ", "Рекорд ") + prefs.personalBest) :
+                  tr("Combo ","Комбо ") + run.combo + "   ×" + run.multiplier +
+                  (run.shields ? tr("   Shields ","   Щиты ") + run.shields : "")
+        }
+        Badge {
+            visible: !finished
+            anchors.horizontalCenter: parent.horizontalCenter
+            unit: u
+            width: 180*u
+            fill: "#e5ecf6"
+            ink: game.ink
+            label: tr("Pause streak", "Приостановить")
+            onTapped: campaign()
+        }
     }
     Item {
         id: dock
@@ -362,7 +533,9 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             font.bold: true
             font.pixelSize: 19*u
-            text: won ? (level === 4 ? tr("ALL CLEAR!", "ВСЕ 5 ПРОЙДЕНЫ!") :
+            text: arcade && run.protectedCombo ? tr("COMBO SAVED","КОМБО СПАСЕНО") :
+                  arcade && won ? ("+" + run.added + (run.healed ? "   +1 ♥" : tr(" POINTS"," ОЧК."))) :
+                  won ? (level === 4 ? tr("ALL CLEAR!", "ВСЕ 5 ПРОЙДЕНЫ!") :
                         (score.reward === 20 ? tr("PERFECT!", "ТОЧНО В ЦЕЛЬ!") : tr("GREAT!", "ОТЛИЧНО!"))) :
                   score.close ? tr("SO CLOSE", "ПОЧТИ!") :
                   score.short ? tr("TOO SHORT", "КОРОТКОВАТО") : tr("TOO LONG", "ДЛИННОВАТО")
@@ -372,13 +545,36 @@ Item {
     Row {
         visible: won
         anchors.horizontalCenter: parent.horizontalCenter
-        y: height + feedback.y + feedback.height - 18*u
+        y: feedback.y + feedback.height + 5*u
         spacing: 5*u
         Coin { width: 21*u }
-        Text { text: "+" + score.reward; font.bold: true; color: ink; font.pixelSize: 18*u }
+        Text { text: "+" + earned + "   +" + experience + " XP" +
+                     (promoted ? tr("    Rank ","    Ранг ") + rank.level + "!" : "")
+               font.bold: true; color: ink; font.pixelSize: 15*u }
+    }
+    Row {
+        visible: gameOver
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: game.height - 67*u
+        spacing: 10*u
+        Badge {
+            unit: u
+            width: 125*u
+            fill: "#e5ecf6"
+            ink: game.ink
+            label: tr("Levels","Уровни")
+            onTapped: campaign()
+        }
+        Badge {
+            unit: u
+            width: 140*u
+            fill: "#2866b5"
+            label: tr("Try again","Ещё раз")
+            onTapped: beginSeries()
+        }
     }
     Badge {
-        visible: won
+        visible: won && !arcade
         anchors.horizontalCenter: parent.horizontalCenter
         y: game.height - 78*u
         unit: u
@@ -391,9 +587,10 @@ Item {
     Loader {
         anchors.fill: parent
         active: panel !== ""
-        sourceComponent: panel === "atlas" ? atlasComponent : panelsComponent
+        sourceComponent: panel === "atlas" ? atlasComponent :
+                         panel === "series" || panel === "upgrades" ? careerComponent : panelsComponent
     }
     Component { id: atlasComponent; Atlas {} }
-    Component { id: panelsComponent; Panels {}
-    }
+    Component { id: panelsComponent; Panels {} }
+    Component { id: careerComponent; Career {} }
 }
