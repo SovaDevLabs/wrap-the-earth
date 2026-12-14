@@ -1,10 +1,10 @@
 {
     "name": "wraptheearth.sovadev",
     "title": "Wrap the Earth",
-    "description": "A touch puzzle about estimating the circumference of planet Earth.",
+    "description": "Wrap a string around eight planets across forty levels and an endless arcade mode.",
     "architecture": "all",
     "framework": "ubuntu-sdk-20.04",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "maintainer": "SovaDevLabs <76030464+SovaDevLabs@users.noreply.github.com>",
     "hooks": {
         "wraptheearth": {
