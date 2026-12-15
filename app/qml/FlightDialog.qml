@@ -43,7 +43,7 @@ Item {
     Rectangle {
         anchors.centerIn: parent
         width: 316
-        height: settings ? 362 : pause ? 300 : 380
+        height: settings ? 362 : (pause ? 300 : 380) - (f.expired ? 66 : 0)
         radius: 26
         color: "#132746"
         border.width: 1
@@ -99,8 +99,12 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 76; spacing: 13
             PilotButton { width: 258; height: 53; strong: true; label: f.t("Resume","Продолжить"); onTapped: f.popup = "" }
-            PilotButton { width: 258; height: 53; label: f.t("Restart mission","Начать заново"); onTapped: f.launch(f.mission) }
-            PilotButton { width: 258; height: 53; label: f.t("Return to map","К карте"); onTapped: f.returnToMap() }
+            PilotButton { visible: !f.expired; width: 258; height: 53; label: f.t("Restart mission","Начать заново"); onTapped: f.launch(f.mission) }
+            PilotButton {
+                width: 258; height: 53
+                label: f.expired ? f.t("Today's route","К маршруту на сегодня") : f.t("Return to map","К карте")
+                onTapped: f.returnToMap()
+            }
         }
         Item {
             anchors.fill: parent
@@ -135,12 +139,14 @@ Item {
             PilotButton {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 239; width: 266; height: 53; strong: true
-                label: !dialog.victory ? f.t("Try again","Ещё раз") :
+                label: f.expired ? f.t("Today's route","К маршруту на сегодня") :
+                       !dialog.victory ? f.t("Try again","Ещё раз") :
                        dialog.outcome.opened ? f.t("Next  ·  ","Дальше  ·  ") + f.worldName(f.stage+1) :
                        f.nextMission<0 ? f.t("Return to map","К карте") :
                        f.t("Next  ·  ","Дальше  ·  ") + f.name(f.daily ? f.route[f.nextMission].activity : f.nextMission%3)
                 onTapped: {
-                    if (!dialog.victory) f.launch(f.mission)
+                    if (f.expired) f.returnToMap()
+                    else if (!dialog.victory) f.launch(f.mission)
                     else if (dialog.outcome.opened) {
                         f.profile.port = f.stage+1
                         f.place = f.profile.port
@@ -151,6 +157,7 @@ Item {
             }
             Row {
                 y: 303
+                visible: !f.expired
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 9
                 PilotButton {

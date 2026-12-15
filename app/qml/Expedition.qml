@@ -17,7 +17,8 @@ Item {
     readonly property int reach: Journey.reached(profile.medals)
     readonly property int total: Journey.count(profile.medals,0,24,false)
     readonly property string progress: daily ? profile.dailyMedals : profile.medals
-    readonly property bool active: !popup && !pending && visible
+    enabled: foreground
+    readonly property bool active: foreground && !popup && !pending && visible
     readonly property int mode: mission < 0 ? 0 : daily ? route[mission].activity : mission % 3
     readonly property int stage: mission < 0 ? 0 : daily ? route[mission].stage : Math.floor(mission/3)
     property int place: 0
@@ -28,6 +29,7 @@ Item {
     property var route: Journey.route(new Date())
     property var result: null
     property string sessionDate
+    property bool expired: false
     property int nextMission: -1
     property bool newRank: false
 
@@ -45,8 +47,19 @@ Item {
     }
     function refreshDate() {
         var now = new Date()
-        sessionDate = Qt.formatDate(now, "yyyy-MM-dd")
-        route = Journey.route(now)
+        var date = Qt.formatDate(now, "yyyy-MM-dd")
+        var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1)
+        // Check for clock changes while the daily map stays open. Schedule
+        // the last wake-up for local midnight, including short or long days.
+        rollover.interval = Math.max(100, Math.min(60000, midnight.getTime()-now.getTime()+10))
+        // A mission already in flight belongs to the day it was launched.
+        // Leave its layout and medals untouched until we show the map again.
+        expired = daily && mission >= 0 && date !== sessionDate
+        if (mission >= 0) return
+        if (date !== sessionDate) {
+            sessionDate = date
+            route = Journey.route(now)
+        }
         if (profile.dailyDate !== sessionDate) {
             profile.dailyMedals = "000"
             profile.dailyDate = sessionDate
@@ -62,8 +75,9 @@ Item {
         sound("buy")
     }
     function launch(slot) {
-        if (slot < 0 || slot >= progress.length || (!daily && Math.floor(slot/3) > reach)) return
-        if (daily && Qt.formatDate(new Date(), "yyyy-MM-dd") !== sessionDate) {
+        if (!foreground || slot < 0 || slot >= progress.length || (!daily && Math.floor(slot/3) > reach)) return
+        if (daily) refreshDate()
+        if (expired) {
             returnToMap()
             return
         }
@@ -93,6 +107,7 @@ Item {
     function done(stars) {
         if (mission < 0 || !active) return
         pending = true
+        if (daily) refreshDate()
         if (stars) {
             var rankBefore = Arcade.rank(profile.xp).level
             result = Journey.complete(progress,mission,stars,daily,profile.bonus)
@@ -111,7 +126,7 @@ Item {
         finishDelay.restart()
     }
     function back() {
-        if (pending) return
+        if (!foreground || pending) return
         if (popup === "settings" || popup === "pause" || popup === "hangar") popup = ""
         else if (mission >= 0) {
             if (popup === "result") returnToMap()
@@ -124,8 +139,15 @@ Item {
         refreshDate()
     }
     onForegroundChanged: {
-        if (!foreground && active && mission >= 0) popup = "pause"
-        if (foreground && mission < 0) refreshDate()
+        if (!foreground && !popup && !pending && mission >= 0) popup = "pause"
+        if (foreground) refreshDate()
+    }
+    Timer {
+        id: rollover
+        objectName: "dailyRollover"
+        running: flight.daily && flight.foreground
+        repeat: true
+        onTriggered: flight.refreshDate()
     }
     Timer {
         id: finishDelay
