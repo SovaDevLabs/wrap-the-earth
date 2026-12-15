@@ -39,6 +39,17 @@ Item {
                 else g.stroke()
             }
             switch (icon.symbol) {
+            case "heart":
+                g.beginPath()
+                g.moveTo(20,37)
+                g.bezierCurveTo(-17,11,12,-7,20,9)
+                g.bezierCurveTo(28,-7,57,11,20,37)
+                g.fill()
+                break
+            case "shield":
+                line([20,2,35,8,35,19,31,28,20,37,9,28,5,19,5,8,20,2])
+                line([13,18,18,23,27,13])
+                break
             case "Orbit":
                 ball(20,20,7,true)
                 g.save()

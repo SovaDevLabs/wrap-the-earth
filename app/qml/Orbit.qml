@@ -21,7 +21,8 @@ Item {
     property real elapsed: 0
     property int cursor: 0
     property int lane: 0
-    property int lives: 3
+    readonly property int maxLives: 3
+    property int lives: maxLives
     property int collected: 0
     property bool charged: false
     readonly property bool shield: started ? charged : enhanced
@@ -37,6 +38,7 @@ Item {
     property real burstX: 0
     property real burstY: 0
     property bool crash: false
+    readonly property bool damaged: crash && elapsed - burstAt < 720
     readonly property real burst: Math.min(1, (elapsed - burstAt) / 400)
 
     function heading(t) { return Math.PI + t * 2 * Math.PI / path.lap }
@@ -91,7 +93,7 @@ Item {
         started = false
         done = false
         cursor = lane = collected = elapsed = 0
-        lives = 3
+        lives = maxLives
         charged = crash = false
         switched = burstAt = dischargeAt = -1000
         origin = inner
@@ -310,7 +312,7 @@ Item {
             font.pixelSize: 15; font.bold: true; color: "#ffd36b"
         }
         Rectangle {
-            x: 83; y: 10; width: 117; height: 6; radius: 3
+            x: 83; y: 10; width: 73; height: 6; radius: 3
             color: "#344869"
             Rectangle {
                 height: 6; radius: 3
@@ -319,22 +321,50 @@ Item {
             }
         }
         Label {
-            x: 205; width: 40
+            x: 159; width: 40
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignHCenter
             color: "#afc5e1"; font.pixelSize: 13; font.bold: true
             text: Math.ceil((board.path.duration - board.elapsed) / 1000) + (board.ru ? " с" : " s")
         }
-        Row {
-            anchors.right: parent.right
+        Emblem {
+            objectName: "orbitShield"
+            x: 201; width: 20
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 4
+            symbol: "shield"; tone: "#8ee4ff"
+            visible: board.shield
+        }
+        Label {
+            objectName: "orbitLives"
+            x: 222; width: 36
+            anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: Text.AlignHCenter
+            text: board.lives + "/" + board.maxLives
+            color: board.damaged ? "#ff8b9b" : "#f5f8ff"
+            font.pixelSize: 15; font.bold: true
+            Accessible.name: (board.ru ? "Жизни " : "Lives ") + text
+        }
+        // A system emoji font can ignore Text.color. Remove the actual heart
+        // when a life is lost, keeping each slot in the same position.
+        Row {
+            x: 261
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 3
             Repeater {
-                model: 3
-                Label {
-                    text: "♥"
-                    color: index < board.lives ? "#ff7387" : "#455879"
-                    font.pixelSize: 22
+                model: board.maxLives
+                Item {
+                    width: 19; height: width
+                    Emblem {
+                        width: parent.width
+                        symbol: "heart"; tone: "#ff7387"
+                        visible: index < board.lives
+                    }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 11; height: 3; radius: 1.5
+                        color: "#566b8f"
+                        visible: index >= board.lives
+                    }
                 }
             }
         }
@@ -342,10 +372,11 @@ Item {
     Label {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 375
-        color: board.discharging ? "#8ee4ff" : board.started ? "#afc5e1" : "#54ebcb"
+        color: board.damaged ? "#ff8b9b" : board.discharging ? "#8ee4ff" : board.started ? "#afc5e1" : "#54ebcb"
         font.pixelSize: 14
-        font.bold: !board.started || board.discharging
-        text: board.discharging ? (board.ru ? "Щит поглотил удар" : "Shield absorbed the hit") :
+        font.bold: !board.started || board.discharging || board.damaged
+        text: board.damaged ? (board.ru ? "Столкновение! −1 жизнь" : "Collision! −1 life") :
+              board.discharging ? (board.ru ? "Щит поглотил удар" : "Shield absorbed the hit") :
               board.ru ? "Коснись экрана, чтобы сменить орбиту" : "Tap anywhere to switch orbits"
     }
     Label {
