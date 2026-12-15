@@ -85,6 +85,25 @@ assert.equal(loss.round, 3)
 assert.equal(loss.planet, run.planet)
 assert.equal(arcade.step(loss, 100, base).added, 0)
 
+// Losing the last life ends the streak. A shield cannot save a combo
+// when there is no next round to carry it into.
+let last = arcade.start([0, 1, 0])
+for (const accuracy of [0, 0, 100, 0]) last = arcade.step(last, accuracy, base)
+assert.equal(last.lives, 0)
+assert.equal(last.protectedCombo, false)
+assert.equal(last.combo, 0)
+
+assert.deepEqual(arcade.restore(JSON.stringify(edge)), edge)
+assert.deepEqual(arcade.restore(JSON.stringify(run)), run)
+for (const invalid of ["{", "null", "[]", JSON.stringify(loss),
+                       JSON.stringify({lives: 2, planet: 2, size: 1}),
+                       JSON.stringify({...edge, round: null}),
+                       JSON.stringify({...edge, lives: 7}),
+                       JSON.stringify({...edge, planet: 1.5}),
+                       JSON.stringify({...edge, points: "150"})]) {
+    assert.equal(arcade.restore(invalid), null)
+}
+
 let xp = 0
 for (let level = 1; level <= 100; level++) {
     const needed = 100 + 25 * (level - 1)

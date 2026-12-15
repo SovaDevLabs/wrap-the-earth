@@ -109,18 +109,11 @@ Item {
     }
     function beginSeries() {
         reset()
-        run = Arcade.start(upgrades)
-        if (prefs.savedRun) {
-            try {
-                var saved = JSON.parse(prefs.savedRun)
-                if (saved && saved.lives > 0 && saved.planet >= 0 && saved.planet < 8 &&
-                    saved.size >= 0.62 && saved.size <= 1.07) run = saved
-            } catch (e) { prefs.savedRun = "" }
-        }
+        run = Arcade.restore(prefs.savedRun) || Arcade.start(upgrades)
         board = run
         arcade = true
         planet = run.planet
-        record = false
+        record = run.record === true && run.points === prefs.personalBest
         panel = ""
     }
     function campaign() {
@@ -152,6 +145,7 @@ Item {
                 record = true
                 prefs.personalBest = run.points
             }
+            run.record = record
             prefs.savedRun = run.lives > 0 ? JSON.stringify(run) : ""
         } else {
             if (outcome.accuracy > best) {
@@ -216,11 +210,14 @@ Item {
     Component.onCompleted: {
         planet = Math.max(0, Math.min(prefs.planetIndex, 7))
         level = Math.max(0, Math.min(prefs.current, highest))
+        if (prefs.savedRun && !Arcade.restore(prefs.savedRun)) prefs.savedRun = ""
         profileLoaded = true
     }
     readonly property bool foreground: Qt.application.state === Qt.ApplicationActive
     onForegroundChanged: {
-        if (!foreground) {
+        if (foreground) {
+            today = Qt.formatDate(new Date(), "yyyy-MM-dd")
+        } else {
             if (phase === "pulling") reset()
             prefs.sync()
         }
@@ -468,6 +465,7 @@ Item {
             y: 128*u
             spacing: 4*u
             Label {
+                objectName: "streakLives"
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: red
                 font.pixelSize: 18*u

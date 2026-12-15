@@ -56,6 +56,25 @@ def panel(name):
     assert game.property("panel") == name, (game.property("panel"), name)
 
 
+def hearts(expected):
+    label = game.findChild(QObject, "streakLives")
+    assert label.property("visible")
+    assert label.property("text").count("♥") == expected
+    assert game.property("run").toVariant()["lives"] == expected
+
+
+def relaunch():
+    global game
+    win.setSource(QUrl())
+    wait(150)
+    win.setSource(QUrl.fromLocalFile(str(entry)))
+    win.resize(720, 1280)
+    win.show()
+    wait(250)
+    game = win.rootObject().findChild(QObject, "game")
+    assert game and not game.property("exploring")
+
+
 # Existing players can always choose the original game on the first screen.
 tap(538, 1178)
 assert not game.property("exploring")
@@ -109,19 +128,53 @@ panel("series")
 tap(361, 850)
 panel("")
 assert game.property("arcade")
-assert game.property("run").toVariant()["lives"] == 4
+hearts(4)
 play(1.0)
 wait(1600)
 assert game.property("run").toVariant()["combo"] == 1
+assert game.property("record")
 tap(354, 389)
 assert not game.property("arcade")
+relaunch()
 tap(473, 302)
 tap(357, 835)
 assert game.property("run").toVariant()["round"] == 2
-for _ in range(4):
+assert game.property("record")
+for remaining in [3, 2, 1, 0]:
     play(0.54)
+    hearts(remaining)
     wait(1150)
+    hearts(remaining)
 assert game.property("gameOver")
+assert game.property("record")
 tap(511, 1197)
 assert game.property("run").toVariant()["round"] == 1
+assert not game.property("record")
+hearts(4)
+
+# Fast-forward the scoring animations to test all 40 independent records.
+game.campaign()
+records = {}
+for planet in range(8):
+    game.visit(planet)
+    for level in range(5):
+        game.selectLevel(level)
+        error = 5 * planet + level
+        expected = max(game.property("best"), (10000 - error) / 100)
+        records[planet, level] = expected
+        game.setProperty("turns", 1 + error / 10000)
+        game.settle()
+        assert game.property("won") and game.property("best") == expected
+        game.selectLevel(level)
+        game.setProperty("turns", .5)
+        game.settle()
+        assert not game.property("won") and game.property("best") == expected
+relaunch()
+for planet in range(8):
+    game.visit(planet)
+    assert game.property("highest") == 4
+    for level in range(5):
+        game.selectLevel(level)
+        assert game.property("slot") == 5 * planet + level
+        assert game.property("best") == records[planet, level]
 print("Passed touch flow in both languages")

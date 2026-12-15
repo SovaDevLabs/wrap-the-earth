@@ -8,11 +8,31 @@ function start(upgrades) {
     }
 }
 
+// Never pass a partial checkpoint into step(): arithmetic on a missing
+// round or counter would turn the next score and board dimensions into NaN.
+function restore(checkpoint) {
+    if (!checkpoint) return null
+    var saved
+    try { saved = JSON.parse(checkpoint) } catch (e) { return null }
+    if (!saved) return null
+    function integer(n, low, high) {
+        return isFinite(n) && Math.floor(n) === n && n >= low && n <= high
+    }
+    if (!integer(saved.round, 1, 2147483647) || !integer(saved.planet, 0, 7) ||
+        typeof saved.size !== "number" || !(saved.size >= 0.62 && saved.size <= 1.07) ||
+        !integer(saved.tolerance, 1, 10) || !integer(saved.maxLives, 3, 6) ||
+        !integer(saved.lives, 1, saved.maxLives) || !integer(saved.shields, 0, 3) ||
+        !integer(saved.combo, 0, saved.round - 1) || !integer(saved.streak, 0, saved.combo) ||
+        !integer(saved.multiplier, 1, 5) || !integer(saved.points, 0, 9007199254740991))
+        return null
+    return saved
+}
+
 // points is cumulative. added, coins and xp are the rewards for this turn only.
 function step(run, accuracy, upgrades) {
     var won = run.lives > 0 && accuracy >= 100 - run.tolerance
     var perfect = won && accuracy >= 99.5
-    var shield = !won && run.lives > 0 && run.combo > 0 && run.shields > 0
+    var shield = !won && run.lives > 1 && run.combo > 0 && run.shields > 0
     var combo = won ? run.combo + 1 : shield ? run.combo : 0
     var multiplier = Math.min(5, 1 + Math.floor(combo / 3))
 
