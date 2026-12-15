@@ -43,6 +43,10 @@ Item {
 
     function tr(en, rus) { return ru ? rus : en }
     function reset() {
+        warning.stop()
+        pop.stop()
+        burst = 0
+        input.tracing = false
         route = []
         suggested = badStar = -1
         mistake = helped = rewound = false
@@ -56,7 +60,6 @@ Item {
     onEnhancedChanged: drawing.requestPaint()
     onPausedChanged: {
         if (paused) input.tracing = false
-        else if (badStar >= 0) warning.restart()
     }
 
     function fail(i, message) {
@@ -111,10 +114,11 @@ Item {
         effect("buy")
     }
 
-    Timer {
+    PauseAnimation {
         id: warning
-        interval: 1150
-        onTriggered: if (!puzzle.paused) puzzle.badStar = -1
+        duration: 1150
+        paused: puzzle.paused && running
+        onFinished: puzzle.badStar = -1
     }
     NumberAnimation on pulse {
         from: 0
@@ -274,6 +278,12 @@ Item {
             for (var i = 0; i < hit.length && !puzzle.locked; ++i) {
                 var idx = hit[i].i
                 if (head < 0 || Sky.allowed(chart, route, idx)) puzzle.step(idx)
+                // An invalid starting star rejects this gesture once, even
+                // when many move events arrive while still touching it.
+                if (head < 0) {
+                    tracing = false
+                    return
+                }
             }
             lastX = Math.max(0, Math.min(344,x))
             lastY = Math.max(0, Math.min(344,y))
@@ -281,6 +291,12 @@ Item {
         onPositionChanged: trace(mouse.x,mouse.y)
         onReleased: {
             trace(mouse.x,mouse.y)
+            // Passing near an unrelated star is fine. Deliberately ending
+            // on it must follow the same rules as tapping it.
+            if (tracing && !puzzle.locked && head >= 0) {
+                var end = Sky.hits(chart, mouse.x, mouse.y, mouse.x, mouse.y, 18)
+                if (end.length && end[0].i !== head) puzzle.step(end[0].i)
+            }
             tracing = false
         }
         onCanceled: tracing = false
