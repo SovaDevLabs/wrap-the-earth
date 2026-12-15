@@ -258,10 +258,10 @@ Item {
         }
 
         Item {
+            objectName: "gravityGuide"
             x: field.x; y: field.y
             readonly property var hint: Flight.hints[stage]
-            readonly property real reach: stage === 0 || attempts >= 4
-                                          ? Math.sqrt(hint[0] * hint[0] + hint[1] * hint[1]) : 75
+            readonly property real reach: Math.sqrt(hint[0] * hint[0] + hint[1] * hint[1])
             visible: root.guided && root.phase === "ready"
             rotation: Math.atan2(hint[1], hint[0]) * 180 / Math.PI
             Rectangle { x: 21; y: -1; width: parent.reach - 36; height: 2; radius: 1; color: "#54ebcb" }

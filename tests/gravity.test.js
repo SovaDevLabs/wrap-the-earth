@@ -41,9 +41,12 @@ for (let index = 0; index < 8; index++) {
             const length = Math.hypot(x, y)
             if (length > gravity.maxPull || length < 10) continue
             if (p.x + x < 10 || p.x + x > 334 || p.y + y < 10 || p.y + y > 334) continue
-            const result = shoot(p, x, y).result
+            const shot = shoot(p, x, y)
+            const result = shot.result
             outcomes.add(result)
             if (result !== "hit") continue
+            const distance = Math.hypot(shot.x - p.gx, shot.y - p.gy)
+            assert.ok(Math.abs(distance - shot.best) < 1e-8, "visible probe matches score")
             wins++
             weakest = Math.min(weakest, length)
             strongest = Math.max(strongest, length)

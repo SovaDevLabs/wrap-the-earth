@@ -29,6 +29,7 @@ function launch(p, dx, dy) {
 // Kick-drift-kick (velocity Verlet) avoids spiralling in on near-circular orbits.
 function step(p, b) {
     if (b.result) return
+    var beforeX = b.x, beforeY = b.y
     var x = p.cx - b.x, y = p.cy - b.y
     var d2 = x * x + y * y
     var k = 0.5 * dt * p.gm / (d2 * Math.sqrt(d2))
@@ -61,7 +62,14 @@ function step(p, b) {
     var offset = Math.sqrt(x * x + y * y)
     // Stop at closest approach inside the portal, so a bullseye looks different
     // from a graze and the score is based on the actual path.
-    if (b.best <= p.gate && offset >= b.best) b.result = "hit"
+    if (b.best <= p.gate && offset >= b.best) {
+        // This step confirmed that the previous sample was the closest.
+        // Show the position that actually earned the score.
+        b.x = beforeX
+        b.y = beforeY
+        b.result = "hit"
+        return
+    }
     b.best = Math.min(b.best, offset)
     if (b.x < -5 || b.x > 349 || b.y < -5 || b.y > 349) b.result = "escape"
     if (b.ticks >= 440 && !b.result) b.result = b.best <= p.gate ? "hit" : "orbit"
@@ -72,8 +80,7 @@ function stars(p, b, attempts) {
     return 1 + (b.best <= p.gate * 0.55 ? 1 : 0) + (attempts <= 3 ? 1 : 0)
 }
 
-// A hint indicates a direction, not the winning force. Each of these shots
-// has a margin on both axes to accommodate touch input.
+// Relative release points with enough margin for small touch deviations.
 var hints = [[-2,92],[12,90],[-89,-7],[90,-40],[-29,76],[-23,82],[-53,-67],[-12,88]]
 
 function forecast(p, dx, dy, ticks) {
