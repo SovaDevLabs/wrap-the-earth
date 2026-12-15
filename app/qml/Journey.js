@@ -80,3 +80,16 @@ function suggest(scores, slot, daily) {
     }
     return best
 }
+
+// These are permanent equipment purchases. Toggling gear is always free.
+var prices = [50, 35, 40]
+function equip(index, wallet, owned, enabled) {
+    var bit = 1 << index
+    if (index < 0 || index >= prices.length || index !== Math.floor(index)) return null
+    if (!(owned & bit)) {
+        if (wallet < prices[index]) return null
+        wallet -= prices[index]
+        owned |= bit
+    }
+    return { coins: wallet, gear: owned, equipped: (enabled ^ bit) & owned }
+}

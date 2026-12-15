@@ -43,3 +43,18 @@ for(let day=1;day<=730;day++){
     assert.notEqual(JSON.stringify(route), JSON.stringify(j.route(new Date(2026,0,day+1))))
 }
 console.log("Passed expedition progression, star records, one-time rewards and two years of daily routes")
+let wallet = 125, gear = 0, equipped = 0
+for (const index of [1, 0, 2]) {
+    const bit = 1 << index
+    assert.equal(j.equip(index, j.prices[index]-1, gear, equipped), null)
+    for (const active of [true,false,true]) {
+        const purchase=j.equip(index,wallet,gear,equipped)
+        assert.equal(purchase.coins, wallet - (gear & bit ? 0 : j.prices[index]))
+        assert.equal(!!(purchase.equipped & bit),active)
+        wallet=purchase.coins
+        gear=purchase.gear
+        equipped=purchase.equipped
+    }
+}
+assert.deepEqual([wallet, gear, equipped],[0,7,7])
+console.log("Passed module purchases, balance checks and free activation")

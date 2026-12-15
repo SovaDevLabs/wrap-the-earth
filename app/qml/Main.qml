@@ -4,7 +4,7 @@ Rectangle {
     id: root
     width: 360
     height: 640
-    color: "#fffbf3"
+    color: loader.item && !loader.item.exploring ? "#fffbf3" : "#0b1730"
     Loader {
         id: loader
         anchors.fill: parent

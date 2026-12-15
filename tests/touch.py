@@ -56,6 +56,10 @@ def panel(name):
     assert game.property("panel") == name, (game.property("panel"), name)
 
 
+# Existing players can always choose the original game on the first screen.
+tap(538, 1178)
+assert not game.property("exploring")
+
 # Check both languages, gift collection, color purchase and a complete planet.
 tap(650, 55)
 panel("menu")
