@@ -26,8 +26,8 @@ Item {
     property int collected: 0
     property bool charged: false
     readonly property bool shield: started ? charged : enhanced
-    property real dischargeAt: -1000
-    readonly property bool discharging: elapsed - dischargeAt < 720
+    property bool absorbed: false
+    readonly property bool discharging: absorbed && elapsed - burstAt < 720
     property real switched: -1000
     property real origin: inner
     readonly property real inner: 105
@@ -62,17 +62,21 @@ Item {
         // Evaluate each crossing exactly once, including on slow frames.
         while (cursor < path.events.length && elapsed >= path.events[cursor].at) {
             var note = path.events[cursor++]
-            var result = Flight.cross(note, lane, lives, collected, shield)
+            // A tap changes the target immediately, but the ship is still
+            // moving. Sample the nearer track at the exact crossing time.
+            var r = radiusAt(note.at)
+            var track = r > (inner + outer) / 2 ? 1 : 0
+            var result = Flight.cross(note, track, lives, collected, shield)
             var hit = result.lives < lives
             charged = result.shield
             lives = result.lives
             collected = result.collected
+            absorbed = result.absorbed
+            crash = hit
             if (hit || result.absorbed || note.crystal) {
-                burstX = 172 + Math.cos(note.angle) * (lane ? outer : inner)
-                burstY = 172 + Math.sin(note.angle) * (lane ? outer : inner)
-                crash = hit
+                burstX = 172 + Math.cos(note.angle) * r
+                burstY = 172 + Math.sin(note.angle) * r
                 burstAt = elapsed
-                if (result.absorbed) dischargeAt = elapsed
                 effect(result.absorbed ? "wrap" : hit ? "miss" : "buy")
             }
             if (!lives) {
@@ -94,8 +98,8 @@ Item {
         done = false
         cursor = lane = collected = elapsed = 0
         lives = maxLives
-        charged = crash = false
-        switched = burstAt = dischargeAt = -1000
+        charged = crash = absorbed = false
+        switched = burstAt = -1000
         origin = inner
     }
     NumberAnimation {

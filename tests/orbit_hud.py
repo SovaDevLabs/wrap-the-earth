@@ -84,3 +84,32 @@ for shield in [False, True]:
     hud(load(0, shield), 3, shield)
 
 print("Passed rendered heart counts, shield, damage, game over and restart")
+
+# A late tap changes the requested lane before the ship reaches it.
+# Simulate one slow frame across the first crossing in both directions.
+for stage in range(8):
+    for start_lane in (0, 1):
+        for lead in (9, 87, 88, 160):
+            board = load(stage, False)
+            event = board.property("path").toVariant()["events"][0]
+            switch(board)
+            if not start_lane:
+                switch(board)
+            board.setProperty("elapsed", event["at"] - lead)
+            switch(board)
+            board.setProperty("elapsed", event["at"] + 210)
+            track = start_lane if lead < 87.5 else 1 - start_lane
+            hit = track != event["lane"]
+            assert board.property("cursor") == 1
+            assert board.property("lives") == 3 - int(hit)
+            assert board.property("collected") == int(not hit)
+
+# All events passed during a stall still count, including shield depletion.
+board = load(0, True)
+switch(board)
+switch(board)
+board.setProperty("elapsed", 3200)
+assert board.property("cursor") == 2 and board.property("lives") == 2
+assert not board.property("shield")
+assert board.property("damaged") and not board.property("discharging")
+print("Passed late switches on all eight courses and skipped frames")
