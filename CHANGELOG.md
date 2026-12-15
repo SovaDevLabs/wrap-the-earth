@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.1 · 2026-12-15 · Orbit and other fixes
+
+- Lost hearts now disappear on Ubuntu Touch even with color emoji fonts. A number shows remaining lives. The shield icon disappears when it absorbs a hit.
+- While changing orbit, collisions use the ship’s position at the moment it crosses an obstacle. A delayed frame no longer mixes up shield and damage effects.
+- Gravity guides match the necessary pull. The probe stops where it earned its score.
+- Constellation handles repeated lines consistently across taps and swipes. One invalid start gives one warning.
+- Backgrounding keeps missions paused. The daily route updates at midnight and lets you finish a mission already in flight.
+- Classic includes coin bonuses in the help text. Streak validates saved runs, remembers a new record after a restart and no longer claims to save a combo on the last life.
+
+## 1.1.1 · Исправления в «Орбите» и других режимах
+
+- После удара сердечко исчезает, даже если на телефоне установлен цветной шрифт эмодзи. Рядом видно число оставшихся жизней. Если активен щит, первый удар снимает только его.
+- При смене орбиты столкновение зависит от положения корабля в момент встречи с астероидом. При пропуске кадров эффекты щита и урона больше не накладываются друг на друга.
+- В «Гравитации» подсказка показывает нужную длину натяжения. Зонд останавливается в точке, по которой рассчитан результат.
+- В «Созвездии» повтор линии одинаково учитывается при касании и свайпе. Ошибка в начале жеста даёт одно предупреждение.
+- В фоне игра остаётся на паузе. Маршрут дня сменяется в полночь, начатое задание можно закончить.
+- В «Классике» описание награды учитывает бонус. «Серия» проверяет целостность сохранения, запоминает новый рекорд после перезапуска и не обещает сохранить комбо при потере последней жизни.
+
 ## 1.1.0 · 2026-12-15 · Expedition
 
 - Explore 24 new missions across eight planets. Clear any two at a stop to move on. Collect up to 72 stars.
