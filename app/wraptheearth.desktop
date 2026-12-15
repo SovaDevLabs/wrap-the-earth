@@ -1,8 +1,8 @@
 [Desktop Entry]
 Name=Wrap the Earth
 Name[ru]=Вокруг Земли
-Comment=Pull the string and aim for one full turn
-Comment[ru]=Растяните нить ровно на один оборот
+Comment=Switch orbits, launch probes and connect stars
+Comment[ru]=Меняйте орбиты, запускайте зонды и соединяйте звёзды
 Exec=qmlscene qml/Main.qml
 Icon=Icon.png
 Terminal=false
@@ -10,5 +10,5 @@ Type=Application
 Categories=Game;LogicGame;
 X-Lomiri-Touch=true
 X-Lomiri-Supported-Orientations=portrait
-X-Lomiri-Splash-Color=#fffbf3
+X-Lomiri-Splash-Color=#0b1730
 X-Lomiri-Splash-Image=Icon.png

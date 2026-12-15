@@ -1,10 +1,10 @@
 {
     "name": "wraptheearth.sovadev",
     "title": "Wrap the Earth",
-    "description": "Wrap a string around eight planets across forty levels and an endless arcade mode.",
+    "description": "Explore eight planets with orbital races, slingshot puzzles, constellations and classic string challenges.",
     "architecture": "all",
     "framework": "ubuntu-sdk-20.04",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "maintainer": "SovaDevLabs <76030464+SovaDevLabs@users.noreply.github.com>",
     "hooks": {
         "wraptheearth": {
