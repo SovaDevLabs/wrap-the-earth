@@ -110,8 +110,9 @@ Rectangle {
                 lineHeight: 1.15
                 text: game.arcade ? game.tr("Every 3 hits raise your multiplier. Five in a row restore one life. Miss and you lose a life.",
                       "Каждые 3 попадания повышают множитель. Пять подряд вернут жизнь. Промах стоит одной жизни.") :
-                      game.tr("Drag up anywhere and release. Aim for one full turn. Earn 10 coins for a win or 20 within half a percent of the target.",
-                              "Проведите пальцем вверх и отпустите. Цель — один оборот. За победу вы получите 10 монет, а за ошибку до 0,5% — 20.")
+                      game.tr("Drag up and release. Aim for one full turn. Earn %1 coins for a win or %2 within 0.5% of the target.",
+                              "Потяните нить вверх и отпустите. Цель — один оборот. Награда за победу — %1 монет, за точность до 0,5% — %2.")
+                          .arg(10 + 2*prefs.bonus).arg(20 + 2*prefs.bonus)
             }
         }
         Label {

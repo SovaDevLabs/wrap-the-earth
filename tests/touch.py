@@ -177,4 +177,16 @@ for planet in range(8):
         game.selectLevel(level)
         assert game.property("slot") == 5 * planet + level
         assert game.property("best") == records[planet, level]
+
+# The coin bonus changes both the reward and the explanation in Options.
+game.purchase(2)
+game.setProperty("turns", 1)
+game.settle()
+assert game.property("earned") == 22
+tap(650, 55)
+panel("menu")
+for x in [230, 490]:
+    tap(x, 373)
+    labels = [str(q.property("text")) for q in game.findChildren(QObject) if q.property("visible")]
+    assert any("12" in label and "22" in label for label in labels)
 print("Passed touch flow in both languages")
