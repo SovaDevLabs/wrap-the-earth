@@ -6,7 +6,7 @@ A one-finger arcade and puzzle game for Ubuntu Touch. Set out from Earth and exp
 
 ## Expedition
 
-- **Orbit** — Tap to change lanes. Line up with crystals and avoid asteroids. Each life left at the finish is worth one star. Later courses change direction and pack more switches into each lap.
+- **Orbit** — Tap to change lanes. Line up with crystals and avoid asteroids. Each hit removes one heart and updates the life counter. A blue shield absorbs the first hit if equipped. Each life left at the finish is worth one star. Later courses change direction and pack more switches into each lap.
 - **Gravity** — Pull the probe back and release it. Watch the dotted path bend around the planet, then use your previous flight to refine the next one. Reach the middle of the gold ring within three launches for three stars.
 - **Constellation** — Tap or drag from star to star. Trace every link exactly once. Undo a move or use a hint to find a way out of a dead end. A clean solution earns three stars.
 
@@ -27,7 +27,7 @@ Drag up to stretch the string. Slide down to shorten it, then release to wrap it
 
 На каждой из восьми планет три задания. Пройдите любые два, чтобы открыть следующую планету. За каждое задание можно получить до трёх звёзд, а за всю экспедицию — 72.
 
-- **Орбита**. Касанием меняйте орбиту, собирайте кристаллы и уворачивайтесь от астероидов. Каждая оставшаяся на финише жизнь приносит звезду. Дальше темп растёт, а на некоторых планетах меняется направление полёта.
+- **Орбита**. Касанием меняйте орбиту, собирайте кристаллы и уворачивайтесь от астероидов. При ударе исчезает сердечко. Если включён синий щит, первый удар снимает только его. Каждая оставшаяся на финише жизнь приносит звезду. Дальше темп растёт, а на некоторых планетах меняется направление полёта.
 - **Гравитация**. Оттяните зонд и отпустите. Пунктир покажет, как притяжение планеты искривит траекторию. Чтобы получить три звезды, попадите в центр кольца за три попытки или быстрее.
 - **Созвездие**. Нажимайте на звёзды или ведите по ним пальцем. Пройдите каждую линию ровно один раз. В тупике можно отменить ход или взять подсказку. Решение без ошибок и подсказок приносит три звезды.
 
@@ -54,12 +54,11 @@ click build app
 click-review wraptheearth.sovadev_*_all.click
 ```
 
-For desktop development, open `app/qml/Main.qml` with Qt 5 qmlscene. Tests use Node.js and Python with PyQt5 5.15. Both touch tests run offscreen with isolated preferences.
+For desktop development, open `app/qml/Main.qml` with Qt 5 qmlscene. Tests use Node.js and Python with PyQt5 5.15. The Qt tests run offscreen and isolate saved preferences. The Orbit test counts rendered hearts, including after a shield is spent.
 
 ```sh
 for file in tests/*.test.js; do node "$file" || exit 1; done
-python3 tests/touch.py
-python3 tests/expedition.py
+for file in tests/*.py; do python3 "$file" || exit 1; done
 ```
 
 Expedition loads one mission at a time. Gravity uses the same fixed-step simulation for flight and prediction. Orbit evaluates crossings even if frames are skipped. Constellation checks the remaining graph before suggesting a move.
