@@ -11,6 +11,7 @@ Item {
     focus: true
     readonly property real u: Math.min(width/360, height/605)
     readonly property real boardWidth: Math.min(width, 420*u)
+    property bool profileLoaded: false
     readonly property bool exploring: !prefs.inClassic
     property bool arcade: false
     property var run: Arcade.start([0,0,0])
@@ -215,6 +216,7 @@ Item {
     Component.onCompleted: {
         planet = Math.max(0, Math.min(prefs.planetIndex, 7))
         level = Math.max(0, Math.min(prefs.current, highest))
+        profileLoaded = true
     }
     readonly property bool foreground: Qt.application.state === Qt.ApplicationActive
     onForegroundChanged: {
@@ -257,7 +259,7 @@ Item {
     Loader {
         id: expedition
         anchors.fill: parent
-        active: game.exploring
+        active: game.profileLoaded && game.exploring
         sourceComponent: Component {
             Expedition {
                 profile: prefs
